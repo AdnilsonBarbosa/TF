@@ -13,6 +13,7 @@ from pyzbar.pyzbar import decode
 import socket
 
 from auth_service import auth_service
+import prolog_backend
 
 # Configuração da página
 st.set_page_config(
@@ -321,22 +322,10 @@ def registrar_reciclagem(codigo_barras, produto_info, usuario="Usuário"):
     
     return peso_kg
 
-def calcular_impacto(peso_kg, tipo_material):
-    """Calcula o impacto ambiental com base no peso reciclado"""
-    fatores = {
-        'PET': {'co2': 3.2, 'agua': 7.2, 'energia': 3.6, 'petroleo': 0.45},
-        'Alumínio': {'co2': 8.5, 'agua': 15.0, 'energia': 12.0, 'petroleo': 0.8},
-        'Desconhecido': {'co2': 2.5, 'agua': 5.0, 'energia': 2.5, 'petroleo': 0.3}
-    }
-    
-    fator = fatores.get(tipo_material, fatores['Desconhecido'])
-    
-    return {
-        'co2_evitado': peso_kg * fator['co2'],
-        'agua_economizada': peso_kg * fator['agua'],
-        'energia_economizada': peso_kg * fator['energia'],
-        'petroleo_nao_usado': peso_kg * fator['petroleo']
-    }
+# A decisão de classificação, destino recomendado e cálculo de impacto
+# ambiental é feita pelo motor de inferência em Prolog (prolog_backend.py
+# + plastcv.pl), não em Python.
+calcular_impacto = prolog_backend.calcular_impacto
 
 def tag_material(material):
     """Etiqueta colorida por material, como nos ecopontos reais (PET azul, alumínio cinzento)."""
@@ -358,12 +347,14 @@ def processar_codigo_lido(codigo, key_suffix, clear_keys=None):
             produto = consultar_api_externa(codigo)
 
     if produto:
+        destino = prolog_backend.destino_recomendado(produto['material'])
         st.markdown(f"""
         <div class="success-box">
             <h3>Produto Identificado!</h3>
             <p><strong>Produto:</strong> {produto['nome']}</p>
             <p><strong>Tipo:</strong> {produto['tipo']} &nbsp; {tag_material(produto['material'])}</p>
             <p><strong>Peso aproximado:</strong> {produto['peso_g']}g</p>
+            <p><strong>Destino recomendado (Prolog):</strong> {destino}</p>
         </div>
         """, unsafe_allow_html=True)
 
