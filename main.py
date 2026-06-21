@@ -11,6 +11,7 @@ from datetime import datetime
 import json
 from pyzbar.pyzbar import decode
 import socket
+import os
 
 from auth_service import auth_service
 import prolog_backend
@@ -22,121 +23,12 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# CSS PERSONALIZADO
-st.markdown("""
-    <style>
-        .main-header {
-            text-align: center;
-            padding: 2rem 1.5rem;
-            background: radial-gradient(circle at 30% 20%, #1f5c36, #0e2b18 70%);
-            border-radius: 10px;
-            margin-bottom: 1.5rem;
-        }
-        .logo-badge {
-            width: 56px;
-            height: 56px;
-            line-height: 56px;
-            margin: 0 auto 0.6rem auto;
-            border-radius: 50%;
-            background: #1e8a4c;
-            border: 2px solid #6fcf97;
-            font-size: 1.7rem;
-            color: #ffffff;
-        }
-        .main-header h1 {
-            color: #ffffff;
-            font-size: 2rem;
-            font-weight: 700;
-            margin: 0;
-            letter-spacing: 0.02em;
-        }
-        .main-header p {
-            color: #9fd6b4;
-            font-size: 0.95rem;
-            margin-top: 0.4rem;
-        }
-        .card {
-            background: #ffffff;
-            padding: 1.25rem;
-            border-radius: 8px;
-            border: 1px solid #d3e6da;
-            border-top: 3px solid #1e8a4c;
-            text-align: center;
-        }
-        .card-value {
-            font-size: 1.9rem;
-            font-weight: 700;
-            color: #1e8a4c;
-        }
-        .card-label {
-            font-size: 0.8rem;
-            color: #5b6b61;
-            margin-top: 0.4rem;
-            text-transform: uppercase;
-            letter-spacing: 0.03em;
-        }
-        .success-box {
-            background-color: #ffffff;
-            border: 1px solid #cfe6d8;
-            border-left: 4px solid #1e8a4c;
-            padding: 1rem;
-            border-radius: 8px;
-            margin: 1rem 0;
-        }
-        .error-box {
-            background-color: #ffffff;
-            border: 1px solid #e3cccc;
-            border-left: 4px solid #a04848;
-            padding: 1rem;
-            border-radius: 8px;
-            margin: 1rem 0;
-        }
-        .material-tag {
-            display: inline-block;
-            padding: 0.15rem 0.7rem;
-            border-radius: 99px;
-            font-size: 0.8rem;
-            font-weight: 600;
-            color: #ffffff;
-        }
-        .tag-pet { background-color: #2a6fb5; }
-        .tag-aluminio { background-color: #6b7280; }
-        .tag-desconhecido { background-color: #a0a0a0; }
-        div[data-testid="stCameraInput"],
-        div[data-testid="stFileUploader"] {
-            background-color: #ffffff;
-            border: 1px solid #d3e6da;
-            border-radius: 8px;
-            padding: 1rem;
-        }
-        section[data-testid="stSidebar"] {
-            background: linear-gradient(180deg, #0e2b18, #143820);
-        }
-        section[data-testid="stSidebar"] * {
-            color: #e8f3ec !important;
-        }
-        /* Menu de navegação */
-        section[data-testid="stSidebar"] div[data-testid="stRadio"] div[role="radiogroup"] {
-            gap: 0.2rem;
-        }
-        section[data-testid="stSidebar"] div[data-testid="stRadio"] label {
-            width: 100%;
-            padding: 0.55rem 0.75rem;
-            margin: 0;
-            border-radius: 6px;
-            transition: background-color 0.15s ease;
-        }
-        section[data-testid="stSidebar"] div[data-testid="stRadio"] label:hover {
-            background-color: rgba(255, 255, 255, 0.1);
-        }
-        section[data-testid="stSidebar"] div[data-testid="stRadio"] label:has(input:checked) {
-            background-color: #1e8a4c;
-        }
-        section[data-testid="stSidebar"] div[data-testid="stRadio"] label > div:first-child {
-            display: none;
-        }
-    </style>
-""", unsafe_allow_html=True)
+# CSS PERSONALIZADO (definido em style.css, ao lado deste ficheiro)
+def carregar_css(caminho):
+    with open(caminho, encoding="utf-8") as f:
+        st.markdown(f"<style>{f.read()}</style>", unsafe_allow_html=True)
+
+carregar_css(os.path.join(os.path.dirname(os.path.abspath(__file__)), "style.css"))
 
 # ==================== BANCO DE DADOS ====================
 def init_database():
